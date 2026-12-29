@@ -20,16 +20,42 @@ usage() {
 说明:
   所有目标都会先把完整资料复制到 ~/.unwish/ 作为共享源。
   已有文件不会被覆盖；追加前会检查是否已存在引用。
+  升级 Skill 内容时，请手动同步 ~/.unwish/ 与工具侧落点中已有的文件。
 EOF
+}
+
+copy_file_if_missing() {
+  local src="$1" dst="$2"
+  if [ -e "$dst" ]; then
+    echo "· 已存在，跳过：$dst"
+  else
+    cp "$src" "$dst"
+    echo "✓ 已写入：$dst"
+  fi
+}
+
+copy_tree_if_missing() {
+  local src="$1" dst="$2"
+  mkdir -p "$dst"
+  local f rel copied=0 skipped=0
+  while IFS= read -r -d '' f; do
+    rel="${f#"$src"/}"
+    if [ -e "$dst/$rel" ]; then
+      skipped=$((skipped + 1))
+      continue
+    fi
+    mkdir -p "$(dirname "$dst/$rel")"
+    cp "$f" "$dst/$rel"
+    copied=$((copied + 1))
+  done < <(find "$src" -type f -print0)
+  echo "✓ 同步 $dst（新增 $copied 个，已有 $skipped 个未覆盖）"
 }
 
 copy_shared() {
   mkdir -p "$SHARED_DIR"
-  cp "$SRC_DIR/SKILL.md" "$SHARED_DIR/SKILL.md"
-  mkdir -p "$SHARED_DIR/references" "$SHARED_DIR/templates"
-  cp -R "$SRC_DIR/references/." "$SHARED_DIR/references/"
-  cp -R "$SRC_DIR/templates/." "$SHARED_DIR/templates/"
-  echo "✓ 资料已同步到 $SHARED_DIR"
+  copy_file_if_missing "$SRC_DIR/SKILL.md" "$SHARED_DIR/SKILL.md"
+  copy_tree_if_missing "$SRC_DIR/references" "$SHARED_DIR/references"
+  copy_tree_if_missing "$SRC_DIR/templates" "$SHARED_DIR/templates"
 }
 
 append_if_missing() {
@@ -44,14 +70,10 @@ append_if_missing() {
 
 install_claude() {
   local target="$HOME_DIR/.claude/skills/unwish"
-  if [ -d "$target" ]; then
-    echo "· 目标已存在，将更新内容：$target"
-  fi
   mkdir -p "$target"
-  cp "$SRC_DIR/SKILL.md" "$target/SKILL.md"
-  mkdir -p "$target/references" "$target/templates"
-  cp -R "$SRC_DIR/references/." "$target/references/"
-  cp -R "$SRC_DIR/templates/." "$target/templates/"
+  copy_file_if_missing "$SRC_DIR/SKILL.md" "$target/SKILL.md"
+  copy_tree_if_missing "$SRC_DIR/references" "$target/references"
+  copy_tree_if_missing "$SRC_DIR/templates" "$target/templates"
   echo "✓ Claude Code Skill 已安装：$target"
 }
 

@@ -38,7 +38,7 @@ description: 帮有想法但说不清需求、不会拆分项目、不擅长写�
 
 ## 2. 完整工作流
 
-五个阶段，每阶段都有落盘产物。任何阶段没得到用户确认，不进入下一阶段。
+五个产出阶段加一个迭代闭环。任何阶段没得到用户确认，不进入下一阶段。
 
 | 阶段 | 做什么 | 落盘产物 |
 |---|---|---|
@@ -46,7 +46,8 @@ description: 帮有想法但说不清需求、不会拆分项目、不擅长写�
 | ② 访谈 | 每轮 1–3 个选择题式提问，附「为什么问」和 2–4 个选项，先复述再继续 | `docs/answers.md` |
 | ③ 规格 | 把答案编译成可验收规格：目标、输入/输出/边界/验收、明确的不做什么 | `docs/SPEC.md` |
 | ④ 方案与任务 | 技术选型、目录结构、项目约定、按顺序可独立验证的任务卡 | `docs/AGENTS.md`、`docs/PLAN.md`、`docs/TASKS.md` |
-| ⑤ 提示词包 | 生成可直接复制给 AI 的分阶段提示词与纠偏提示词 | `docs/prompts/*.md`、`docs/PROGRESS.md` |
+| ⑤ 提示词包 | 按当前进度生成可直接复制给 AI 的分阶段提示词与纠偏提示词 | `docs/prompts/*.md`、`docs/PROGRESS.md` |
+| ⑥ 迭代 | 按任务小步运行、原样回贴报错、跑偏纠偏，直到跑通验收 | 更新 `docs/PROGRESS.md` |
 
 **状态一律外置到文件，不留在对话里。** 对话会被截断、会被压缩，文件不会。
 
@@ -58,7 +59,7 @@ description: 帮有想法但说不清需求、不会拆分项目、不擅长写�
 | 任何访谈轮次 | `references/interview.md` |
 | 写规格书 | `references/spec-template.md` |
 | 写方案与任务清单 | `references/plan-template.md` |
-| 生成提示词或纠偏 | `references/prompt-templates.md` |
+| 生成提示词或纠偏 | `references/prompt-templates.md`（六类模板与工具适配） |
 | 实现中跑偏、报错、反复改不好 | `references/iteration.md` |
 | 需要看一个完整示范 | `references/examples/walkthrough.md` |
 | 需要空白骨架 | `templates/` 目录 |

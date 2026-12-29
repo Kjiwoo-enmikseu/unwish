@@ -61,7 +61,7 @@ cd unwish
 | 其他工具 | 在你的项目目录执行 `./install.sh generic` | `AGENTS.md` 追加引用 |
 | 全部 | `./install.sh all` | 以上全部 |
 
-也可以直接把 `SKILL.md` 和 `references/` 拷到任意支持自定义指令的 AI 工具里。完整资料会同步到 `~/.unwish/` 供各工具引用。重复执行不会覆盖已有文件、不会重复追加。
+也可以直接把 `SKILL.md` 和 `references/` 拷到任意支持自定义指令的 AI 工具里。完整资料会同步到 `~/.unwish/` 供各工具引用。重复执行不会覆盖已有文件、不会重复追加；升级 Skill 内容时请手动同步已存在的文件。
 
 ## 怎么用
 
@@ -110,7 +110,7 @@ unwish/
 │   ├── interview.md                # 访谈机制、槽位表、题库与停止规则
 │   ├── spec-template.md            # 可验收规格的写法与骨架
 │   ├── plan-template.md            # 项目约定、技术方案、任务拆解
-│   ├── prompt-templates.md         # 五类提示词模板与工具适配
+│   ├── prompt-templates.md         # 六类提示词模板与工具适配
 │   ├── iteration.md                # 迭代闭环、诊断四象限、停止信号
 │   └── examples/walkthrough.md     # 从一句许愿到交付的完整示范
 └── templates/                      # 可直接复制到项目里的空白骨架
