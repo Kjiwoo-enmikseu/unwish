@@ -19,9 +19,17 @@ usage() {
 
 说明:
   所有目标都会先把完整资料复制到 ~/.unwish/ 作为共享源。
+  工具侧落点会内嵌完整流程，不写死本机绝对路径。
   已有文件不会被覆盖；追加前会检查是否已存在引用。
   升级 Skill 内容时，请手动同步 ~/.unwish/ 与工具侧落点中已有的文件。
 EOF
+}
+
+skill_body() {
+  # 跳过 frontmatter 的前两个 --- 分隔行及紧随的空行，输出完整正文
+  awk 'BEGIN{n=0; started=0}
+    /^---$/{n++; next}
+    n>=2 { if (!started && $0=="") next; started=1; print }' "$SRC_DIR/SKILL.md"
 }
 
 copy_file_if_missing() {
@@ -91,24 +99,23 @@ install_cursor() {
     printf -- 'globs: **/*\n'
     printf -- 'alwaysApply: false\n'
     printf -- '---\n\n'
-    printf -- '# unwish · 把愿望翻译成规格\n\n'
-    printf -- '完整流程见 %s/SKILL.md，参考细则见 %s/references/，空白骨架见 %s/templates/。\n\n' \
-      "$SHARED_DIR" "$SHARED_DIR" "$SHARED_DIR"
-    sed '1,/^---$/d' "$SRC_DIR/SKILL.md" | sed '1,/^---$/d'
+    skill_body
   } > "$file"
   echo "✓ Cursor 规则已写入：$file"
 }
 
 install_windsurf() {
   local text="## unwish · 把愿望翻译成规格
-把模糊想法拆成可验收规格与分阶段提示词。完整流程见 $SHARED_DIR/SKILL.md，参考细则见 $SHARED_DIR/references/。"
-  append_if_missing ".windsurfrules" "$SHARED_DIR/SKILL.md" "$text"
+把模糊想法拆成可验收规格与分阶段提示词。按需细则与空白骨架见安装时同步的 unwish 资料库。
+$(skill_body)"
+  append_if_missing ".windsurfrules" "## unwish · 把愿望翻译成规格" "$text"
 }
 
 install_generic() {
   local text="## unwish · 把愿望翻译成规格
-把模糊想法拆成可验收规格与分阶段提示词。完整流程见 $SHARED_DIR/SKILL.md，参考细则见 $SHARED_DIR/references/，空白骨架见 $SHARED_DIR/templates/。"
-  append_if_missing "AGENTS.md" "$SHARED_DIR/SKILL.md" "$text"
+把模糊想法拆成可验收规格与分阶段提示词。按需细则与空白骨架见安装时同步的 unwish 资料库。
+$(skill_body)"
+  append_if_missing "AGENTS.md" "## unwish · 把愿望翻译成规格" "$text"
 }
 
 TARGET="${1:-}"
