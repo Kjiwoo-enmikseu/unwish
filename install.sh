@@ -113,6 +113,11 @@ install_generic() {
 
 TARGET="${1:-}"
 [ -z "$TARGET" ] && { usage; exit 1; }
+case "$TARGET" in
+  -h|--help|help) usage; exit 0 ;;
+  claude|cursor|windsurf|generic|all) ;;
+  *) echo "未知目标: $TARGET" >&2; usage; exit 1 ;;
+esac
 
 copy_shared
 case "$TARGET" in
