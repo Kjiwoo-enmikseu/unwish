@@ -49,7 +49,7 @@
 ## 安装
 
 ```bash
-git clone https://github.com/<你的用户名>/unwish.git
+git clone https://github.com/Kjiwoo-enmikseu/unwish.git
 cd unwish
 ```
 
