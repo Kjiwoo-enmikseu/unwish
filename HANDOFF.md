@@ -1,6 +1,6 @@
 # unwish 项目交接包
 
-> 交接日期：2026-12-29 · 项目路径：`/workspace/unwish` · 当前版本：初始可用版（2 个提交，尚未推送到 GitHub）
+> 交接日期：2026-12-29 · 项目路径：`/workspace/unwish` · 当前版本：初始可用版（3 个提交，**已发布到 GitHub**：https://github.com/Kjiwoo-enmikseu/unwish ）
 
 这份文档用于让项目所有者或接手人在**不依赖此前对话**的情况下，完整了解项目来龙去脉、当前状态、遗留事项与下一步操作。
 
@@ -92,11 +92,11 @@ d04b6eb docs: set GitHub username in clone URL
 
 ## 三、交代事项（重要）
 
-### 3.1 项目尚未推送到 GitHub
+### 3.1 GitHub 发布状态：已完成
 
-**这是当前唯一的未完成交付项。** 本地仓库已备好，但线上 `Kjiwoo-enmikseu/unwish` 未创建、未推送。
+**已于 2026-12-29 23:20 推送成功**：`main` 分支 3 个提交全部上线，线上公开仓库 https://github.com/Kjiwoo-enmikseu/unwish 可正常访问，远端 HEAD 与本地一致。
 
-**原因链条**（排查过程，避免接手人重复踩坑）：
+以下为发布前走过的弯路，保留作为排查记录，避免重复踩坑：
 
 1. 本地 `github-connector` 返回的 OAuth 令牌 `ghu_sOoK...ABJW` 已被 GitHub 判为 `401 Bad credentials`，Git HTTPS 推送报 `Invalid username or token`；
 2. 多次「重新连接 GitHub」后，连接器网关缓存的仍是同一枚失效令牌，未刷新；
@@ -104,31 +104,27 @@ d04b6eb docs: set GitHub username in clone URL
 4. 该邮箱是 WorkBuddy 的 Agent 邮箱（`@agent.qq.com`），**与个人 QQ 邮箱完全隔离，不能用 QQ 邮箱 App 登录**；仅支持微信扫码登录 `agent.qq.com` 或「Agent Mail」小程序；
 5. 沙箱侧无 Agent Mail CLI 授权与邮件读取 API，扫码登录尝试未等到确认；随后所有者决定改为把项目流转到本机处理。
 
-**结论：不要再在沙箱里反复重试连接器令牌或登录，直接在本机推送即可。**
+**最终解决方式**：项目所有者新建空仓库 `unwish`，生成 Fine-grained Personal Access Token 并补齐 `Only select repositories → unwish` 与 `Repository permissions → Contents: Read and write` 后，用该令牌一次性完成推送；本地 `.git/config` 中的令牌已清除。
+
+**结论：不要再在沙箱里反复重试连接器令牌或登录。后续更新直接用本机凭据或新令牌推送即可。**
 
 ### 3.2 凭据与安全（务必处理）
 
-- 所有者的 GitHub 账号密码曾在对话中明文出现，且沙箱浏览器用它完成过一次登录校验。**建议立即修改 GitHub 密码，并开启两步验证**。
+- 所有者的 GitHub 账号密码与临时推送令牌都曾在对话中明文出现。**请确认临时令牌已在 GitHub 令牌列表 Delete/Revoke，并尽快修改 GitHub 密码、开启两步验证**（GitHub 已要求 2027-02-11 前启用 2FA）。
 - 连接器网关中仍缓存失效令牌，可在 WorkBuddy 桌面端「专家·技能·连接器 → 连接器 → GitHub」先断开再重新授权，或直接使用本机凭据。
 - 交接包及仓库文档中**不含任何明文密码或有效令牌**。
 
-### 3.3 本机发布步骤
+### 3.3 后续推送方式
 
-解压 `unwish-handoff.zip` 后：
+线上仓库已存在。后续在本机更新后：
 
 ```bash
 cd unwish
-# 若线上还没有仓库：先在 GitHub 网页新建空仓库 unwish（不要勾选 README/License）
-git remote add origin https://github.com/Kjiwoo-enmikseu/unwish.git
-git branch -M main
-git push -u origin main
+git pull --rebase origin main
+git push origin main
 ```
 
-若本机已登录 `gh`，可一步到位：
-
-```bash
-gh repo create unwish --public --source=. --push
-```
+若从零重新推送一份本地副本，remote 已指向 `https://github.com/Kjiwoo-enmikseu/unwish.git`，直接 `git push -u origin main`（使用本机已配置的凭据或临时令牌）。
 
 建议在 GitHub 仓库页补上 Description、Topics（如 `ai-agent`、`prompt-engineering`、`spec-driven-development`、`skill`），方便被发现。
 
@@ -174,9 +170,9 @@ gh repo create unwish --public --source=. --push
 ## 六、交接检查清单
 
 - [ ] 下载并解压 `unwish-handoff.zip`，确认 `HANDOFF.md`、`SKILL.md`、`install.sh`、`references/`、`templates/` 齐全
+- [x] 在 GitHub 新建空仓库 `unwish` 并推送 3 个提交，线上公开可访问
+- [ ] 撤销临时 Fine-grained token（`unwish-push`）
 - [ ] 修改 GitHub 密码并开启两步验证
-- [ ] 在 GitHub 新建空仓库 `unwish`（或确认仓库不存在）
-- [ ] 执行 `git push -u origin main`，确认线上文件与 3 个提交完整
 - [ ] 在本机项目目录执行 `./install.sh claude`（或对应工具），确认落点正确
 - [ ] 用 `references/examples/walkthrough.md` 中的例子跑一遍，验证触发与六步流程
-- [ ] 给仓库补 Description / Topics / Release 标签，完成公开发布
+- [ ] 给仓库补 Description / Topics / Release 标签
