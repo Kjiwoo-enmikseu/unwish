@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-test:
+    name: install.sh 验收测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check install.sh
+        run: bash -n install.sh
+      - name: Run install tests (4 targets + idempotency)
+        run: bash test/install.test.sh
+      - name: Verify SKILL.md frontmatter
+        run: |
+          head -1 SKILL.md | grep -qx -- '---'
+          grep -qE '^name: unwish$' SKILL.md
+          grep -qE '^description: ' SKILL.md
